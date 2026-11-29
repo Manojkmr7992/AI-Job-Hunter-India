@@ -22,12 +22,13 @@ pipeline {
 
         ECS_CLUSTER = 'ai-ascend-ecs-cluster'
         ECS_TASK_FAMILY = 'ai-ascend-job-hunter-task'
+        ECS_SUBNET_ID = 'subnet-088e5eb84131668bc'
+        ECS_SECURITY_GROUP_ID = 'sg-009394cfcf3ef85c5'
 
         JOB_HUNTER_DB = 'sqlite'
     }
 
     stages {
-
         stage('Checkout Source Code') {
             steps {
                 checkout scm
@@ -106,15 +107,42 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy and Validate ECS Fargate') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(
+                        credentialsId: env.SSH_CREDENTIAL_ID,
+                        keyFileVariable: 'SSH_KEY',
+                        usernameVariable: 'SSH_USER'
+                    )
+                ]) {
+                    sh '''#!/bin/bash
+                        set -euo pipefail
+                        set +x
+
+                        ssh -T -i "$SSH_KEY" \
+                            -o BatchMode=yes \
+                            -o StrictHostKeyChecking=yes \
+                            -o ConnectTimeout=15 \
+                            -o ServerAliveInterval=15 \
+                            -o ServerAliveCountMax=3 \
+                            "$SSH_USER@$EC2_HOST" \
+                            "python3 - '$IMAGE_URI' '$AWS_REGION' '$ECS_CLUSTER' '$ECS_TASK_FAMILY' '$ECS_SUBNET_ID' '$ECS_SECURITY_GROUP_ID'" \
+                            < scripts/aws_ecs_deploy.py
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'AWS image build and publishing successful.'
+            echo 'AWS image published, ECS smoke test passed and Fargate task stopped.'
         }
 
         failure {
-            echo 'AWS pipeline failed. Review console output.'
+            echo 'AWS pipeline failed. Review logs and verify that any Fargate task was stopped.'
         }
 
         always {
