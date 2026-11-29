@@ -39,3 +39,56 @@ dist/
 *.egg-info/
 
 .git/
+
+# Additional credential and private data security
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.toml
+.streamlit/secrets.toml
+resumes/
+*.pdf
+*.docx
+backups/
+*.dump
+*.backup.*
+*.sqlite-*
+
+# SEC-003-DEF-001: Recursive sensitive file protection
+
+# Environment variables and application secrets
+**/.env
+**/.env.*
+**/secrets.toml
+
+# Private keys and certificates
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+# Private candidate information
+**/candidate_profile.json
+**/resumes/
+**/*.pdf
+**/*.docx
+
+# Databases and auxiliary files
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.sqlite-*
+**/*.sqlite3-*
+**/*.db-*
+
+# Database backups
+**/backups/
+**/*.dump
+**/*.backup.*
+
+# Git repository metadata
+**/.git
+
+# Preserve approved root-level environment template
+!.env.example

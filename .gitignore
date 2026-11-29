@@ -39,3 +39,11 @@ resumes/
 
 # Allow synthetic CI test profile
 !tests/fixtures/candidate_profile.json
+
+# Additional database and credential security
+*.sqlite3-*
+*.sqlite-*
+*.db-*
+backups/
+*.p12
+*.pfx
