@@ -14,6 +14,11 @@ WORKDIR /app
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir -r requirements.txt
 
+# Install the public AWS RDS CA bundle for verified Aurora TLS
+RUN python -c "import pathlib, urllib.request; p=pathlib.Path('/usr/local/share/ca-certificates/rds-global-bundle.pem'); p.parent.mkdir(parents=True, exist_ok=True); urllib.request.urlretrieve('https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem', p); assert b'BEGIN CERTIFICATE' in p.read_bytes()"
+
+ENV AURORA_SSL_CERT=/usr/local/share/ca-certificates/rds-global-bundle.pem
+
 # Copy application source
 COPY . .
 
