@@ -39,3 +39,18 @@ dist/
 *.egg-info/
 
 .git/
+
+# Additional credential and private data security
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.toml
+.streamlit/secrets.toml
+resumes/
+*.pdf
+*.docx
+backups/
+*.dump
+*.backup.*
+*.sqlite-*
