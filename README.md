@@ -700,3 +700,63 @@ This project demonstrates hands-on technical product ownership across requiremen
 3. LinkedIn job alert ingestion.
 4. Banking and consulting employer career integrations.
 5. Recruiter email and job description extraction.
+
+## 18. AWS Cloud Deployment and Aurora Integration
+
+### Implemented AWS services
+
+- Amazon EC2: Python and Streamlit application hosting.
+- Amazon EBS: Persistent instance storage.
+- Amazon VPC and Security Groups: Application and database connectivity.
+- AWS IAM: EC2 instance role and temporary credentials.
+- Amazon S3: Historical SQLite backup storage.
+- Amazon CloudWatch: Infrastructure metrics and memory alarm.
+- Amazon Aurora PostgreSQL Serverless v2: Active application database.
+
+### Aurora database integration
+
+The application supports SQLite, password-based PostgreSQL,
+and IAM-authenticated Aurora PostgreSQL.
+
+AWS deployment uses:
+
+- Boto3 for temporary RDS authentication token generation.
+- SQLAlchemy for database abstraction.
+- Psycopg for PostgreSQL connectivity.
+- TLS certificate verification using the AWS RDS CA bundle.
+- SQLAlchemy NullPool to avoid retaining idle database connections.
+- Systemd environment overrides for deployment configuration.
+
+### Database migration and cutover
+
+The existing SQLite database was migrated to Aurora using
+migrate_sqlite_to_postgres.py.
+
+Validation completed:
+
+- Migration dry run.
+- Source database backup.
+- Source-to-target record count reconciliation.
+- Exact comparison of all eight database columns.
+- Application cutover using systemd.
+- Application-level SELECT, INSERT and UPDATE operations.
+- PostgreSQL identity sequence validation.
+- SQLite isolation validation.
+- Existing regression suite: 236 tests passed.
+
+### Backup and rollback
+
+The original SQLite database is retained for rollback.
+Historical SQLite backups are stored in Amazon S3.
+
+Aurora uses its configured automated database backups.
+The existing SQLite backup utility does not back up Aurora.
+
+Any new Aurora transactions must be reconciled before
+switching back to SQLite to avoid data loss.
+
+### Implementation scope
+
+This deployment is a functional AWS learning proof of concept.
+Production-scale performance, high availability, disaster recovery
+and Aurora backup restoration have not been validated.
