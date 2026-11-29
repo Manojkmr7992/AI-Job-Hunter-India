@@ -1,0 +1,124 @@
+pipeline {
+    agent {
+        label 'ai-job-hunter-agent'
+    }
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        skipDefaultCheckout(true)
+        timeout(time: 30, unit: 'MINUTES')
+    }
+
+    environment {
+        AWS_REGION = 'ap-southeast-2'
+        AWS_ACCOUNT_ID = '526941529667'
+
+        EC2_HOST = '3.26.54.107'
+        SSH_CREDENTIAL_ID = 'ai-ascend-ec2-ssh'
+
+        ECR_REGISTRY = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+        ECR_REPOSITORY = 'ai-job-hunter-india'
+
+        ECS_CLUSTER = 'ai-ascend-ecs-cluster'
+        ECS_TASK_FAMILY = 'ai-ascend-job-hunter-task'
+
+        JOB_HUNTER_DB = 'sqlite'
+    }
+
+    stages {
+
+        stage('Checkout Source Code') {
+            steps {
+                checkout scm
+
+                script {
+                    env.GIT_SHA = sh(
+                        script: 'git rev-parse --short HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    env.IMAGE_TAG = "${env.GIT_SHA}-${env.BUILD_NUMBER}"
+
+                    env.IMAGE_URI = "${env.ECR_REGISTRY}/${env.ECR_REPOSITORY}:${env.IMAGE_TAG}"
+                }
+
+                echo "Release image: ${env.IMAGE_URI}"
+            }
+        }
+
+        stage('Python Unit Tests') {
+            steps {
+                sh '''
+                    python3 -m venv .jenkins-venv
+
+                    .jenkins-venv/bin/python -m pip install \
+                        -r requirements.txt
+
+                    unset DATABASE_URL
+
+                    .jenkins-venv/bin/python -m pytest -q
+                '''
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh '''
+                    docker build \
+                        --platform linux/amd64 \
+                        -t "$IMAGE_URI" .
+                '''
+            }
+        }
+
+        stage('Publish Image to Amazon ECR') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(
+                        credentialsId: env.SSH_CREDENTIAL_ID,
+                        keyFileVariable: 'SSH_KEY',
+                        usernameVariable: 'SSH_USER'
+                    )
+                ]) {
+                    sh '''#!/bin/bash
+                        set -euo pipefail
+                        set +x
+
+                        export DOCKER_CONFIG="$(mktemp -d)"
+
+                        trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+
+                        ssh -i "$SSH_KEY" \
+                            -o BatchMode=yes \
+                            -o StrictHostKeyChecking=yes \
+                            -o ConnectTimeout=15 \
+                            "$SSH_USER@$EC2_HOST" \
+                            "aws ecr get-login-password --region $AWS_REGION" \
+                        | docker login \
+                            --username AWS \
+                            --password-stdin "$ECR_REGISTRY"
+
+                        docker push "$IMAGE_URI"
+
+                        docker logout "$ECR_REGISTRY"
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'AWS image build and publishing successful.'
+        }
+
+        failure {
+            echo 'AWS pipeline failed. Review console output.'
+        }
+
+        always {
+            deleteDir()
+        }
+    }
+}
