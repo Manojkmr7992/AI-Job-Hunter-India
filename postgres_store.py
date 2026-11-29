@@ -14,11 +14,76 @@ def postgres_enabled():
 
 @lru_cache(maxsize=1)
 def engine():
-    url = os.getenv('DATABASE_URL', '')
+
+    auth_mode = os.getenv(
+        "POSTGRES_AUTH_MODE", "password"
+    ).lower()
+
+    if auth_mode == "iam":
+
+        import boto3
+        import psycopg
+
+        from sqlalchemy.pool import NullPool
+
+        region = os.getenv(
+            "AWS_REGION", "ap-southeast-2"
+        )
+
+        host = os.environ["AURORA_HOST"]
+        port = int(os.getenv("AURORA_PORT", "5432"))
+        username = os.getenv("AURORA_USER", "postgres")
+        database = os.getenv("AURORA_DATABASE", "job_hunter")
+
+        certificate = os.getenv(
+            "AURORA_SSL_CERT",
+            str(Path.home() / ".postgresql/rds-global-bundle.pem")
+        )
+
+        session = boto3.Session(region_name=region)
+        rds = session.client("rds")
+
+        def get_connection():
+
+            token = rds.generate_db_auth_token(
+                DBHostname=host,
+                Port=port,
+                DBUsername=username,
+                Region=region
+            )
+
+            return psycopg.connect(
+                host=host,
+                port=port,
+                dbname=database,
+                user=username,
+                password=token,
+                sslmode="verify-full",
+                sslrootcert=certificate,
+                connect_timeout=60
+            )
+
+        return create_engine(
+            "postgresql+psycopg://",
+            creator=get_connection,
+            poolclass=NullPool
+        )
+
+    if auth_mode != "password":
+        raise RuntimeError("Unsupported POSTGRES_AUTH_MODE")
+
+    url = os.getenv("DATABASE_URL", "")
+
     if not url:
-        raise RuntimeError('DATABASE_URL is required when JOB_HUNTER_DB=postgres')
-    if not url.startswith('postgresql+psycopg://'):
-        raise RuntimeError('DATABASE_URL must use postgresql+psycopg://')
+        raise RuntimeError(
+            "DATABASE_URL is required when using password authentication"
+        )
+
+    if not url.startswith("postgresql+psycopg://"):
+        raise RuntimeError(
+            "DATABASE_URL must use postgresql+psycopg://"
+        )
+
     return create_engine(url, pool_pre_ping=True)
 
 
