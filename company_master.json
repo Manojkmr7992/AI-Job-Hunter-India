@@ -702,7 +702,7 @@
         "Pune"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://stripe.com/careers/search",
       "integration_status": "pending_validation"
     },
     {
@@ -718,7 +718,7 @@
         "Pune"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://careers.adyen.com/vacancies",
       "integration_status": "pending_validation"
     },
     {
@@ -768,7 +768,7 @@
         "Pune"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://razorpay.com/careers/",
       "integration_status": "pending_validation"
     },
     {
@@ -784,7 +784,7 @@
         "Pune"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://www.phonepe.com/careers/job-openings/",
       "integration_status": "pending_validation"
     },
     {
@@ -912,7 +912,7 @@
         "Pune"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://juspay.io/careers",
       "integration_status": "pending_validation"
     },
     {
@@ -928,7 +928,7 @@
         "Pune"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://www.zeta.tech/in/careers/work-with-us",
       "integration_status": "pending_validation"
     },
     {
@@ -1104,7 +1104,7 @@
         "Pune"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://www.finastra.com/careers/life-at-finastra?lang=en-us",
       "integration_status": "pending_validation"
     },
     {
@@ -2331,7 +2331,7 @@
         "Kolkata"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://www.nium.com/careers",
       "integration_status": "pending_validation"
     },
     {
@@ -2354,7 +2354,7 @@
         "Kolkata"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://wise.jobs/jobs",
       "integration_status": "pending_validation"
     },
     {
@@ -2377,7 +2377,7 @@
         "Kolkata"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://careers.payoneer.com/",
       "integration_status": "pending_validation"
     },
     {
@@ -2400,7 +2400,7 @@
         "Kolkata"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://careers.airwallex.com/jobs/",
       "integration_status": "pending_validation"
     },
     {
@@ -2423,7 +2423,7 @@
         "Kolkata"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://www.coinbase.com/careers/positions",
       "integration_status": "pending_validation"
     },
     {
@@ -2469,7 +2469,7 @@
         "Kolkata"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://ramp.com/careers",
       "integration_status": "pending_validation"
     },
     {
@@ -2873,7 +2873,7 @@
         "Kolkata"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://www.databricks.com/company/careers/open-positions",
       "integration_status": "pending_validation"
     },
     {
@@ -3657,7 +3657,7 @@
         "Kolkata"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://jobs.deel.com/",
       "integration_status": "pending_validation"
     },
     {
@@ -4027,7 +4027,7 @@
         "Kolkata"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://plaid.com/careers/",
       "integration_status": "pending_validation"
     },
     {
@@ -4050,7 +4050,7 @@
         "Kolkata"
       ],
       "enabled": true,
-      "career_url": null,
+      "career_url": "https://www.rippling.com/careers/open-roles",
       "integration_status": "pending_validation"
     }
   ]
