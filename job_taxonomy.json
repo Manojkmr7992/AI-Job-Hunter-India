@@ -13,7 +13,16 @@
       "Bengaluru",
       "Bangalore",
       "Hyderabad",
-      "Pune"
+      "Pune",
+      "Mumbai",
+      "Chennai",
+      "Gurugram",
+      "Gurgaon",
+      "Noida",
+      "New Delhi",
+      "Delhi",
+      "Ahmedabad",
+      "Kolkata"
     ],
     "allow_remote_india": true
   },
@@ -46,7 +55,8 @@
       "Technology Product Manager",
       "Staff Product Manager",
       "IT Product Manager",
-      "Enterprise Product Manager"
+      "Enterprise Product Manager",
+      "API Product Manager"
     ],
     "business_systems_analysis": [
       "Business Systems Analyst",
@@ -127,7 +137,17 @@
       "Technology Product Management Director",
       "Technology Product Management Manager",
       "Director Technology Product Management",
-      "Senior Manager Product Management"
+      "Senior Manager Product Management",
+      "Banking Product Manager",
+      "Payments Product Manager",
+      "Credit Card Product Manager",
+      "Risk Product Manager",
+      "AML Product Owner",
+      "Fraud Product Manager",
+      "Compliance Product Manager",
+      "Lending Product Manager",
+      "Core Banking Product Owner",
+      "Treasury Product Manager"
     ],
     "product_strategy": [
       "Product Lead",
@@ -139,7 +159,8 @@
       "Product Transformation Lead",
       "Digital Transformation Lead",
       "Banking Transformation Lead",
-      "Product Delivery Lead"
+      "Product Delivery Lead",
+      "Product & Business Strategy Manager"
     ],
     "product_analysis": [
       "Product Analyst",
@@ -150,6 +171,10 @@
       "Product Management Analyst",
       "Product Specialist",
       "Senior Product Specialist"
+    ],
+    "technical_program_management": [
+      "Technical Program Manager",
+      "Senior Technical Program Manager"
     ]
   },
   "seniority": {

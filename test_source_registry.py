@@ -18,7 +18,7 @@ def test_registry_load():
 
 
 def test_registered_source_count():
-    assert len(get_sources()) == 18
+    assert len(get_sources()) == 31
 
 
 def test_unique_source_ids():
@@ -41,7 +41,7 @@ def test_recruiter_email_source():
 
 def test_ats_sources():
     sources = get_sources(category="ats")
-    assert len(sources) == 4
+    assert len(sources) == 12
 
 
 def test_unknown_source():
@@ -51,7 +51,7 @@ def test_unknown_source():
 
 def test_registry_summary():
     summary = registry_summary()
-    assert summary["total_sources"] == 18
+    assert summary["total_sources"] == 31
     assert (
         summary["enabled_sources"]
         + summary["disabled_sources"]
