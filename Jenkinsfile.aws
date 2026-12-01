@@ -14,7 +14,7 @@ pipeline {
         AWS_REGION = 'ap-southeast-2'
         AWS_ACCOUNT_ID = '526941529667'
 
-        EC2_HOST = '3.26.54.107'
+        EC2_HOST = '3.26.169.101'
         SSH_CREDENTIAL_ID = 'ai-ascend-ec2-ssh'
 
         ECR_REGISTRY = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
