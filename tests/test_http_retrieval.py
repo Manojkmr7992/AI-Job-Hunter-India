@@ -361,3 +361,284 @@ def test_context_manager(client):
         pass
 
     client.session.close.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "path,allowed",
+    [
+        ("/careers", True),
+        ("/private/jobs", False),
+        ("/jobs/internal/123", False),
+        ("/jobs/public/123", True),
+        ("/documents/job.pdf", False),
+        ("/documents/job.pdf.html", True),
+    ],
+)
+def test_protego_rule_integration(
+    client, path, allowed
+):
+    rules = (
+        b"User-agent: *\n"
+        b"Disallow: /private/\n"
+        b"Disallow: /jobs/*\n"
+        b"Allow: /jobs/public/\n"
+        b"Disallow: /*.pdf$\n"
+    )
+
+    client.session.get.side_effect = [
+        robots_response(rules),
+        response(b"<html>Job</html>"),
+    ]
+
+    url = "https://careers.example.com" + path
+
+    if allowed:
+        assert client.fetch_html(url) == (
+            "<html>Job</html>"
+        )
+        assert client.session.get.call_count == 2
+    else:
+        with pytest.raises(SourceAccessError):
+            client.fetch_html(url)
+
+        assert client.session.get.call_count == 1
+        assert client.pages_retrieved == 0
+
+
+def test_protego_request_rate(
+    client, monkeypatch
+):
+    throttle = Mock()
+    monkeypatch.setattr(
+        client, "_throttle", throttle
+    )
+
+    client.session.get.side_effect = [
+        robots_response(
+            b"User-agent: *\n"
+            b"Request-rate: 2/60"
+        ),
+        response(b"<html>Job</html>"),
+    ]
+
+    client.fetch_html(URL)
+
+    assert throttle.call_args.args == (30,)
+
+
+def test_protego_stricter_delay_preserved(
+    client, monkeypatch
+):
+    throttle = Mock()
+    monkeypatch.setattr(
+        client, "_throttle", throttle
+    )
+
+    client.session.get.side_effect = [
+        robots_response(
+            b"User-agent: *\n"
+            b"Crawl-delay: 45\n"
+            b"Request-rate: 2/60"
+        ),
+        response(b"<html>Job</html>"),
+    ]
+
+    client.fetch_html(URL)
+
+    assert throttle.call_args.args == (45,)
+
+
+def test_protego_specific_user_agent(client):
+    client.session.get.side_effect = [
+        robots_response(
+            b"User-agent: *\n"
+            b"Allow: /\n"
+            b"User-agent: AI-Job-Hunter-India\n"
+            b"Disallow: /jobs/"
+        ),
+    ]
+
+    with pytest.raises(SourceAccessError):
+        client.fetch_html(URL)
+
+    assert client.session.get.call_count == 1
+
+
+def test_default_transport_is_pinned(policy):
+
+    from scrapers.transport_adapter import PinnedSession
+
+    with GovernedHTTPClient(policy) as client:
+
+        assert isinstance(client.session, PinnedSession)
+
+        assert client.session.trust_env is False
+
+
+def test_pinned_transport_integration(policy, monkeypatch):
+
+    from contextlib import contextmanager
+
+    monkeypatch.setattr(
+        "scrapers.http_retrieval.validate_public_host",
+        lambda url: None,
+    )
+
+    monkeypatch.setattr(
+        "scrapers.http_retrieval.time.sleep",
+        lambda seconds: None,
+    )
+
+    calls = []
+
+    @contextmanager
+    def fake_pinned_get(url, **kwargs):
+
+        calls.append((url, kwargs))
+
+        result = Mock()
+        result.status = 200
+
+        if url.endswith("/robots.txt"):
+
+            result.headers = {
+                "Content-Type": "text/plain"
+            }
+
+            result.stream.return_value = [
+                b"User-agent: *\nAllow: /"
+            ]
+
+        else:
+
+            result.headers = {
+                "Content-Type": "text/html"
+            }
+
+            result.stream.return_value = [
+                b"<html>Job posting</html>"
+            ]
+
+        yield result
+
+    monkeypatch.setattr(
+        "scrapers.transport_adapter.pinned_get",
+        fake_pinned_get,
+    )
+
+    with GovernedHTTPClient(policy) as client:
+
+        html = client.fetch_html(URL)
+
+        assert html == "<html>Job posting</html>"
+
+        assert client.pages_retrieved == 1
+
+    assert len(calls) == 2
+
+    assert calls[0][0] == (
+        "https://careers.example.com/robots.txt"
+    )
+
+    assert calls[0][1]["accept"] == "text/plain"
+
+    assert calls[1][0] == URL
+
+    assert calls[1][1]["accept"] == (
+        "text/html,application/xhtml+xml"
+    )
+
+
+def test_pinned_transport_respects_robots(
+    policy, monkeypatch
+):
+
+    from contextlib import contextmanager
+
+    monkeypatch.setattr(
+        "scrapers.http_retrieval.validate_public_host",
+        lambda url: None,
+    )
+
+    calls = []
+
+    @contextmanager
+    def fake_pinned_get(url, **kwargs):
+
+        calls.append(url)
+
+        result = Mock()
+        result.status = 200
+
+        result.headers = {
+            "Content-Type": "text/plain"
+        }
+
+        result.stream.return_value = [
+            b"User-agent: *\nDisallow: /jobs/"
+        ]
+
+        yield result
+
+    monkeypatch.setattr(
+        "scrapers.transport_adapter.pinned_get",
+        fake_pinned_get,
+    )
+
+    with GovernedHTTPClient(policy) as client:
+
+        with pytest.raises(SourceAccessError):
+
+            client.fetch_html(URL)
+
+        assert client.pages_retrieved == 0
+
+    assert calls == [
+        "https://careers.example.com/robots.txt"
+    ]
+
+
+def test_pinned_transport_failure(
+    policy, monkeypatch
+):
+
+    from scrapers.secure_transport import (
+        SecureTransportError,
+    )
+
+    monkeypatch.setattr(
+        "scrapers.http_retrieval.validate_public_host",
+        lambda url: None,
+    )
+
+    getter = Mock(
+        side_effect=SecureTransportError(
+            "Unsafe destination"
+        )
+    )
+
+    monkeypatch.setattr(
+        "scrapers.transport_adapter.pinned_get",
+        getter,
+    )
+
+    with GovernedHTTPClient(policy) as client:
+
+        with pytest.raises(RetrievalError):
+
+            client.fetch_html(URL)
+
+        assert client.pages_retrieved == 0
+
+    getter.assert_called_once()
+
+
+def test_default_pinned_session_cleanup(policy):
+
+    with GovernedHTTPClient(policy) as client:
+
+        session = client.session
+
+        assert session.closed is False
+
+    assert session.closed is True

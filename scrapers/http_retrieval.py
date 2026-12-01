@@ -5,10 +5,12 @@ import socket
 import time
 
 from urllib.parse import urlsplit
-from urllib.robotparser import RobotFileParser
+from protego import Protego
 
 import certifi
 import requests
+
+from scrapers.transport_adapter import PinnedSession
 
 from scrapers.source_governance import (
     SourceAccessError,
@@ -83,7 +85,7 @@ class GovernedHTTPClient:
 
         self.session = (
             session if session is not None
-            else requests.Session()
+            else PinnedSession()
         )
 
         self.session.trust_env = False
@@ -248,11 +250,7 @@ class GovernedHTTPClient:
                 robots=True
             )
 
-            parser = RobotFileParser()
-
-            parser.set_url(robots_url)
-
-            parser.parse(content.splitlines())
+            parser = Protego.parse(content)
 
             self.robots_cache[origin] = parser
 
@@ -270,7 +268,7 @@ class GovernedHTTPClient:
 
         robots = self._robots_policy(url)
 
-        if not robots.can_fetch(USER_AGENT, url):
+        if not robots.can_fetch(url, USER_AGENT):
 
             raise SourceAccessError(
                 "Robots.txt disallows target URL"
