@@ -154,10 +154,93 @@ def infer_work_mode(value="", is_remote=None):
     return ""
 
 
+def assemble_lever_description(raw):
+    """Preserve available Lever description sections."""
+
+    from bs4 import BeautifulSoup
+
+    sections = []
+    seen = set()
+
+    def append_section(value):
+        if not isinstance(value, str):
+            return
+
+        value = value.strip()
+
+        if not value:
+            return
+
+        identity = " ".join(value.split()).casefold()
+
+        if identity not in seen:
+            seen.add(identity)
+            sections.append(value)
+
+    def html_text(value):
+        if not isinstance(value, str):
+            return ""
+
+        soup = BeautifulSoup(value, "html.parser")
+
+        for element in soup(["script", "style"]):
+            element.decompose()
+
+        return soup.get_text(
+            separator=" ",
+            strip=True,
+        )
+
+    base = (
+        raw.get("descriptionPlain")
+        or html_text(raw.get("description"))
+    )
+
+    if base:
+        append_section(base)
+    else:
+        append_section(
+            raw.get("openingPlain")
+            or html_text(raw.get("opening"))
+        )
+        append_section(
+            raw.get("descriptionBodyPlain")
+            or html_text(raw.get("descriptionBody"))
+        )
+
+    lists = raw.get("lists") or []
+
+    if isinstance(lists, list):
+        for section in lists:
+
+            if not isinstance(section, dict):
+                continue
+
+            heading = clean_text(section.get("text"))
+            content = html_text(section.get("content"))
+
+            if content:
+                append_section(
+                    f"{heading}\\n{content}"
+                    if heading
+                    else content
+                )
+
+    append_section(
+        raw.get("additionalPlain")
+        or html_text(raw.get("additional"))
+    )
+
+    return "\\n\\n".join(sections)
+
+
 def normalize_posting(provider, raw, board):
     """Transform one ATS posting into a canonical record."""
 
     country = None
+    employment_type = ""
+    posted_at = ""
+    valid_through = ""
 
     if provider == "greenhouse":
 
@@ -191,11 +274,18 @@ def normalize_posting(provider, raw, board):
         url = raw.get("hostedUrl")
         location = categories.get("location", "")
 
-        description = (
-            raw.get("descriptionPlain")
-            or clean_description(
-                raw.get("description")
-            )
+        description = assemble_lever_description(raw)
+
+        employment_type = clean_text(
+            categories.get("commitment")
+        )
+
+        posted_at = clean_text(
+            raw.get("publishedAt")
+        )
+
+        valid_through = clean_text(
+            raw.get("validThrough")
         )
 
         mode = infer_work_mode(
@@ -287,6 +377,9 @@ def normalize_posting(provider, raw, board):
             raw.get("id") or url or ""
         ),
         "original_location": location,
+        "employment_type": employment_type,
+        "posted_at": posted_at,
+        "valid_through": valid_through,
     }
 
 

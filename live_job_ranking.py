@@ -13,6 +13,7 @@ from job_classifier import (
 from core import load_rules, list_jobs
 from live_job_discovery import discover_live_jobs
 from smart_discovery import preview_jobs
+from job_persistence_fields import METADATA_FIELDS
 
 
 def rank_live_discovery(
@@ -70,12 +71,7 @@ def rank_live_discovery(
 
         original = incoming[result["row"] - 1]
 
-        for field in (
-            "source_provider",
-            "source_board_id",
-            "source_job_id",
-            "original_location",
-        ):
+        for field in METADATA_FIELDS:
             result[field] = original.get(field, "")
 
     ranked = sorted(

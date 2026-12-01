@@ -5,6 +5,9 @@ from job_persistence_fields import job_metadata
 from smart_discovery import preview_jobs, canonical_url, fingerprint
 
 
+MAX_APPROVED_ROWS = 1000
+
+
 def import_approved(incoming: list[dict], approved_rows: list[int], rules: dict,
                     *, existing: list[dict] | None = None, save=None) -> dict:
     """Only import explicitly selected eligible rows; recheck against stored jobs.
@@ -14,8 +17,10 @@ def import_approved(incoming: list[dict], approved_rows: list[int], rules: dict,
     constraint remains the final safeguard, but cross-URL concurrent semantic
     duplicates require database-side locking to prevent entirely.
     """
-    if len(incoming) > 1000:
-        raise ValueError('Maximum 1000 rows per import')
+    if len(approved_rows) > MAX_APPROVED_ROWS:
+        raise ValueError(
+            f'Maximum {MAX_APPROVED_ROWS} approved rows per import'
+        )
     if any(type(n) is not int or n < 1 or n > len(incoming) for n in approved_rows):
         raise ValueError('Approved row number out of range')
     if len(set(approved_rows)) != len(approved_rows):

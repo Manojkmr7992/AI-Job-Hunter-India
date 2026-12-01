@@ -3,7 +3,10 @@
 import streamlit as st
 
 from core import load_rules, list_jobs
-from controlled_import import import_approved
+from controlled_import import (
+    import_approved,
+    MAX_APPROVED_ROWS,
+)
 
 from live_job_connectors import (
     load_live_sources,
@@ -61,6 +64,7 @@ include_ats = st.checkbox(
 csv_file = st.file_uploader(
     "Upload authorized job opportunities CSV",
     type=["csv"],
+    max_upload_size=5,
     key="unified_csv_file",
 )
 
@@ -602,12 +606,32 @@ st.subheader("6. Review and approve imports")
 
 eligible = [
     job["row"]
-    for job in results
+    for job in visible
     if job["decision"] == "Eligible"
 ]
 
+# Remove selections that are no longer visible or eligible.
+previous_selection = st.session_state.get(
+    "live_selected_rows", []
+)
+
+valid_selection = [
+    row for row in previous_selection
+    if row in eligible
+]
+
+if valid_selection != previous_selection:
+    st.session_state["live_selected_rows"] = valid_selection
+    st.session_state["live_confirm_import"] = False
+
+
+def invalidate_import_approval():
+    st.session_state["live_confirm_import"] = False
+
+
 st.caption(
-    "Only eligible jobs may be selected. "
+    "Only visible eligible jobs may be selected. "
+    f"Maximum {MAX_APPROVED_ROWS:,} approved jobs per import. "
     "The import engine revalidates each selected record "
     "against current database contents and business rules."
 )
@@ -621,11 +645,14 @@ selected_rows = st.multiselect(
         f"{jobs_by_row[row]['company']}"
     ),
     key="live_selected_rows",
+    max_selections=MAX_APPROVED_ROWS,
+    on_change=invalidate_import_approval,
 )
 
 confirmed = st.checkbox(
     "I reviewed and approve saving these selected jobs.",
     key="live_confirm_import",
+    disabled=not selected_rows,
 )
 
 if st.button(
@@ -635,12 +662,6 @@ if st.button(
 ):
 
     try:
-
-        if len(report["incoming"]) > 1000:
-            raise ValueError(
-                "Import batch exceeds the existing "
-                "1,000-record limit."
-            )
 
         import_report = import_approved(
             report["incoming"],
