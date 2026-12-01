@@ -6,7 +6,10 @@ st.set_page_config(page_title="AI Job Hunter India", page_icon="🎯", layout="w
 init_db()
 rules = load_rules()
 st.title("🎯 AI Job Hunter India")
-st.caption("Step 1: local prototype · no live job search or automatic submissions")
+st.caption(
+    "Phase 6: unified job discovery, relevance ranking "
+    "and human-approved application tracking."
+)
 with st.sidebar:
     st.header("Search preferences")
     st.write("**Country:**", rules["country"])
@@ -36,13 +39,58 @@ for job, ok, reason in results:
         st.markdown(f"**{job['title']}** — {job['company']}")
         st.write(f"{job['location']}, {job['country']} · {job['work_mode']} · {'✅ Qualified' if ok else '❌ Excluded'}: {reason}")
         st.link_button("Open posting", job["url"])
+
+        with st.expander("Job description and source metadata"):
+
+            st.write(
+                "Discovery source:",
+                job.get("source_provider") or "Manual / legacy",
+            )
+
+            st.write(
+                "Source board:",
+                job.get("source_board_id") or "Unavailable",
+            )
+
+            st.write(
+                "Source job ID:",
+                job.get("source_job_id") or "Unavailable",
+            )
+
+            st.write(
+                "Original location:",
+                job.get("original_location") or job["location"],
+            )
+
+            st.write(
+                "Employment type:",
+                job.get("employment_type") or "Unavailable",
+            )
+
+            st.write(
+                "Posted date:",
+                job.get("posted_at") or "Unavailable",
+            )
+
+            st.write(
+                "Valid through:",
+                job.get("valid_through") or "Unavailable",
+            )
+
+            st.text(
+                job.get("description")
+                or "No job description available."
+            )
         options = ["discovered", "applied", "interview", "offer", "rejected", "skipped"]
         chosen = st.selectbox("Application status", options, index=options.index(job["status"]), key=f"status_{job['id']}")
         if chosen != job["status"] and st.button("Save status", key=f"save_{job['id']}"):
             update_status(job["id"], chosen)
             st.rerun()
 if not jobs:
-    st.info("No jobs yet. Click 'Load fictional demo jobs' in the sidebar.")
+    st.info(
+        "No saved jobs yet. Use Live Job Discovery to find "
+        "and approve opportunities, or add a job manually."
+    )
 st.subheader("Add a job manually")
 with st.form("new_job"):
     url = st.text_input("Posting URL")
