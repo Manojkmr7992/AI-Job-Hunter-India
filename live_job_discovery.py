@@ -24,6 +24,7 @@ INDIA_LOCATION_PATTERN = re.compile(
 
 PREFERRED_CITIES = {
     "bangalore": "Bengaluru",
+    "benagaluru": "Bengaluru",
     "bengaluru": "Bengaluru",
     "hyderabad": "Hyderabad",
     "pune": "Pune",
@@ -121,7 +122,7 @@ def normalize_location(location):
         allowed = {
             "india", "in", "karnataka",
             "telangana", "maharashtra",
-            "bangalore", "bengaluru",
+            "bangalore", "bengaluru", "benagaluru",
             "hyderabad", "pune",
         }
 
@@ -155,6 +156,8 @@ def infer_work_mode(value="", is_remote=None):
 
 def normalize_posting(provider, raw, board):
     """Transform one ATS posting into a canonical record."""
+
+    country = None
 
     if provider == "greenhouse":
 
@@ -217,6 +220,46 @@ def normalize_posting(provider, raw, board):
             raw.get("isRemote"),
         )
 
+    elif provider == "smartrecruiters":
+
+        title = raw.get("name")
+        url = raw.get("postingUrl")
+
+        location_data = raw.get("location") or {}
+
+        if not isinstance(location_data, dict):
+            raise ValueError(
+                "Invalid SmartRecruiters location"
+            )
+
+        country_code = clean_text(
+            location_data.get("country")
+        ).casefold()
+
+        country = (
+            "India"
+            if country_code in {"in", "ind", "india"}
+            else ""
+        )
+
+        location = ", ".join(
+            clean_text(location_data.get(field))
+            for field in ("city", "region")
+            if clean_text(location_data.get(field))
+        )
+
+        if not location:
+            location = country
+
+        description = clean_description(
+            raw.get("descriptionHtml")
+        )
+
+        mode = infer_work_mode(
+            raw.get("workplaceType", ""),
+            location_data.get("remote"),
+        )
+
     else:
         raise ValueError("Unsupported ATS provider")
 
@@ -227,7 +270,11 @@ def normalize_posting(provider, raw, board):
         "title": clean_text(title),
         "company": board["company"],
         "location": normalize_location(location),
-        "country": infer_country(location),
+        "country": (
+            country
+            if country is not None
+            else infer_country(location)
+        ),
         "work_mode": mode,
         "description": (
             description
@@ -291,9 +338,38 @@ def discover_live_jobs(
             source_results.append({
                 "board_id": board["board_id"],
                 "company": board["company"],
-                "status": "success",
+                "status": (
+                    "partial"
+                    if response.get("status") == "partial"
+                    else "success"
+                ),
                 "job_count": len(normalized),
-                "error": "",
+                "error": (
+                    "Incomplete source retrieval"
+                    if response.get("status") == "partial"
+                    else ""
+                ),
+                "listing_count": response.get(
+                    "listing_count", len(response["jobs"])
+                ),
+                "reported_total": response.get(
+                    "reported_total"
+                ),
+                "matched_roles": response.get(
+                    "matched_roles"
+                ),
+                "details_retrieved": response.get(
+                    "details_retrieved"
+                ),
+                "details_not_attempted": response.get(
+                    "details_not_attempted", 0
+                ),
+                "detail_errors": response.get(
+                    "detail_errors", []
+                ),
+                "inventory_status": response.get(
+                    "inventory_status", ""
+                ),
             })
 
         except (LiveSourceError, ValueError,
@@ -324,6 +400,14 @@ def discover_live_jobs(
             ),
             "sources_failed": sum(
                 source["status"] == "failed"
+                for source in source_results
+            ),
+            "sources_partial": sum(
+                source["status"] == "partial"
+                for source in source_results
+            ),
+            "listings_retrieved": sum(
+                source.get("listing_count", 0)
                 for source in source_results
             ),
             "total_jobs": len(jobs),

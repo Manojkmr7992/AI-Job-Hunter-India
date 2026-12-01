@@ -11,6 +11,12 @@ from urllib.request import Request, urlopen
 
 import certifi
 
+from scrapers.smartrecruiters import (
+    SmartRecruitersClient,
+    SmartRecruitersError,
+    build_smartrecruiters_url,
+)
+
 
 CONFIG_PATH = Path(__file__).resolve().parent / "live_job_sources.json"
 
@@ -18,6 +24,7 @@ SUPPORTED_PROVIDERS = {
     "greenhouse",
     "lever",
     "ashby",
+    "smartrecruiters",
 }
 
 RETRYABLE_HTTP_CODES = {
@@ -100,6 +107,9 @@ def build_api_url(provider, token):
         r"[A-Za-z0-9_-]+", token
     ):
         raise ValueError("Invalid board token")
+
+    if provider == "smartrecruiters":
+        return build_smartrecruiters_url(token)
 
     templates = {
         "greenhouse": (
@@ -196,6 +206,35 @@ def fetch_board(board, settings):
 
     if not 0 <= backoff <= 10:
         raise ValueError("Invalid retry backoff")
+
+    if provider == "smartrecruiters":
+        if board.get("access_approved") is not True:
+            raise LiveSourceError(
+                "SmartRecruiters source access is not approved"
+            )
+
+        try:
+            with SmartRecruitersClient(
+                timeout=timeout,
+                page_size=100,
+                max_pages=10,
+                request_interval=10,
+                max_details=50,
+            ) as client:
+                result = client.discover(
+                    board["board_token"]
+                )
+
+        except SmartRecruitersError as exc:
+            raise LiveSourceError(str(exc)) from exc
+
+        return {
+            **result,
+            "board_id": board["board_id"],
+            "company": board["company"],
+            "provider": provider,
+            "job_count": len(result["jobs"]),
+        }
 
     context = ssl.create_default_context(
         cafile=certifi.where()

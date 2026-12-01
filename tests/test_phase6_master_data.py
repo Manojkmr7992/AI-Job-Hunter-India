@@ -151,14 +151,14 @@ def test_unverified_sources_remain_disabled():
 
 
 def test_expanded_employer_count():
-
     companies = load_company_master()["companies"]
 
-    assert len(companies) == 211
+    assert len(companies) >= 212
+
     assert len({
         company["company_id"]
         for company in companies
-    }) == 211
+    }) == len(companies)
 
 
 @pytest.mark.parametrize(

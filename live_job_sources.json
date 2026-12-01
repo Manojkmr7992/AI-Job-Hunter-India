@@ -224,6 +224,28 @@
       "last_http_status": 404,
       "last_validated": "2026-11-24",
       "last_observed_job_count": null
+    },
+    {
+      "board_id": "smartrecruiters_bosch",
+      "company": "Bosch",
+      "provider": "smartrecruiters",
+      "board_token": "BoschGroup",
+      "api_url": "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings",
+      "enabled": false,
+      "access_approved": false,
+      "validation_status": "pending_access_approval",
+      "evidence_url": "https://developers.smartrecruiters.com/docs/posting-api"
+    },
+    {
+      "board_id": "smartrecruiters_freshworks",
+      "company": "Freshworks",
+      "provider": "smartrecruiters",
+      "board_token": "Freshworks",
+      "api_url": "https://api.smartrecruiters.com/v1/companies/Freshworks/postings",
+      "enabled": false,
+      "access_approved": false,
+      "validation_status": "pending_access_approval",
+      "evidence_url": "https://developers.smartrecruiters.com/docs/posting-api"
     }
   ]
 }

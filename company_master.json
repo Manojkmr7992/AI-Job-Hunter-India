@@ -4052,6 +4052,25 @@
       "enabled": true,
       "career_url": "https://www.rippling.com/careers/open-roles",
       "integration_status": "pending_validation"
+    },
+    {
+      "company_id": "freshworks",
+      "company_name": "Freshworks",
+      "aliases": [
+        "Freshworks Inc",
+        "Freshworks Inc."
+      ],
+      "category": "ai_cloud_data",
+      "priority": "medium",
+      "target_country": "India",
+      "target_locations": [
+        "Chennai",
+        "Bengaluru",
+        "Hyderabad"
+      ],
+      "enabled": true,
+      "career_url": "https://jobs.smartrecruiters.com/Freshworks",
+      "integration_status": "pending_validation"
     }
   ]
 }
