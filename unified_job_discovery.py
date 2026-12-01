@@ -1,6 +1,11 @@
-"""Unified ATS and governed HTML job discovery."""
+"""Unified ATS, governed HTML and CSV job discovery."""
 
 from collections import Counter
+
+from job_data_quality import (
+    quality_check,
+    discover_csv_jobs,
+)
 
 from live_job_discovery import discover_live_jobs
 from html_job_discovery import discover_html_sources
@@ -8,43 +13,19 @@ from live_job_ranking import rank_live_discovery
 
 
 def merge_discovery_results(*discoveries):
+    """Validate, merge and deduplicate discovery records."""
 
-    jobs = []
     sources = []
-    seen_urls = set()
-
-    duplicate_count = 0
-    invalid_count = 0
-    retrieved_count = 0
+    records = []
 
     for discovery in discoveries:
 
         sources.extend(discovery.get("sources", []))
+        records.extend(discovery.get("jobs", []))
 
-        for raw in discovery.get("jobs", []):
+    quality = quality_check(records)
 
-            retrieved_count += 1
-
-            if not isinstance(raw, dict):
-                invalid_count += 1
-                continue
-
-            job = dict(raw)
-            url = job.get("url")
-
-            if not isinstance(url, str) or not url.strip():
-                invalid_count += 1
-                continue
-
-            url = url.strip()
-            job["url"] = url
-
-            if url in seen_urls:
-                duplicate_count += 1
-                continue
-
-            seen_urls.add(url)
-            jobs.append(job)
+    jobs = quality["jobs"]
 
     india_jobs = [
         job for job in jobs
@@ -60,13 +41,15 @@ def merge_discovery_results(*discoveries):
         "jobs": jobs,
         "india_jobs": india_jobs,
         "sources": sources,
+        "rejected_records": quality["rejected"],
         "summary": {
             "sources_attempted": len(sources),
             "sources_successful": statuses["success"],
             "sources_failed": statuses["failed"],
             "sources_partial": statuses["partial"],
             "sources_unknown": sum(
-                count for status, count in statuses.items()
+                count
+                for status, count in statuses.items()
                 if status not in {
                     "success", "failed", "partial"
                 }
@@ -75,9 +58,9 @@ def merge_discovery_results(*discoveries):
                 source.get("listing_count", 0) or 0
                 for source in sources
             ),
-            "raw_jobs_retrieved": retrieved_count,
-            "duplicate_urls_removed": duplicate_count,
-            "invalid_records_removed": invalid_count,
+            "raw_jobs_retrieved": quality["raw_count"],
+            "duplicate_urls_removed": quality["duplicate_count"],
+            "invalid_records_removed": quality["invalid_count"],
             "total_jobs": len(jobs),
             "india_jobs": len(india_jobs),
             "unknown_country_jobs": sum(
@@ -100,9 +83,18 @@ def discover_unified_jobs(
     include_html=False,
     ats_fetcher=None,
     html_discoverer=None,
+    csv_data=None,
 ):
+    """Run explicitly selected discovery channels."""
 
     discoveries = []
+
+    # Validate CSV before initiating external requests.
+    csv_discovery = (
+        discover_csv_jobs(csv_data)
+        if csv_data is not None
+        else None
+    )
 
     if include_ats:
 
@@ -123,6 +115,10 @@ def discover_unified_jobs(
             )
         )
 
+    if csv_discovery is not None:
+
+        discoveries.append(csv_discovery)
+
     return merge_discovery_results(*discoveries)
 
 
@@ -136,7 +132,9 @@ def discover_and_rank_unified(
     rules=None,
     ats_fetcher=None,
     html_discoverer=None,
+    csv_data=None,
 ):
+    """Discover, validate and rank without importing jobs."""
 
     discovery = discover_unified_jobs(
         config=config,
@@ -146,10 +144,17 @@ def discover_and_rank_unified(
         include_html=include_html,
         ats_fetcher=ats_fetcher,
         html_discoverer=html_discoverer,
+        csv_data=csv_data,
     )
 
-    return rank_live_discovery(
+    result = rank_live_discovery(
         discovery,
         existing=existing,
         rules=rules,
     )
+
+    result["rejected_records"] = discovery[
+        "rejected_records"
+    ]
+
+    return result
