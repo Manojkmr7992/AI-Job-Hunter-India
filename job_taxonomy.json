@@ -13,7 +13,16 @@
       "Bengaluru",
       "Bangalore",
       "Hyderabad",
-      "Pune"
+      "Pune",
+      "Mumbai",
+      "Chennai",
+      "Gurugram",
+      "Gurgaon",
+      "Noida",
+      "New Delhi",
+      "Delhi",
+      "Ahmedabad",
+      "Kolkata"
     ],
     "allow_remote_india": true
   },
@@ -46,7 +55,8 @@
       "Technology Product Manager",
       "Staff Product Manager",
       "IT Product Manager",
-      "Enterprise Product Manager"
+      "Enterprise Product Manager",
+      "API Product Manager"
     ],
     "business_systems_analysis": [
       "Business Systems Analyst",
@@ -127,7 +137,17 @@
       "Technology Product Management Director",
       "Technology Product Management Manager",
       "Director Technology Product Management",
-      "Senior Manager Product Management"
+      "Senior Manager Product Management",
+      "Banking Product Manager",
+      "Payments Product Manager",
+      "Credit Card Product Manager",
+      "Risk Product Manager",
+      "AML Product Owner",
+      "Fraud Product Manager",
+      "Compliance Product Manager",
+      "Lending Product Manager",
+      "Core Banking Product Owner",
+      "Treasury Product Manager"
     ],
     "product_strategy": [
       "Product Lead",
@@ -139,7 +159,8 @@
       "Product Transformation Lead",
       "Digital Transformation Lead",
       "Banking Transformation Lead",
-      "Product Delivery Lead"
+      "Product Delivery Lead",
+      "Product & Business Strategy Manager"
     ],
     "product_analysis": [
       "Product Analyst",
@@ -150,6 +171,10 @@
       "Product Management Analyst",
       "Product Specialist",
       "Senior Product Specialist"
+    ],
+    "technical_program_management": [
+      "Technical Program Manager",
+      "Senior Technical Program Manager"
     ]
   },
   "seniority": {
@@ -376,7 +401,16 @@
       "hadoop",
       "kafka",
       "airflow",
-      "data pipelines"
+      "data pipelines",
+      "data modeling",
+      "data lineage",
+      "data quality",
+      "data ingestion",
+      "change data capture",
+      "dimensional modeling",
+      "data orchestration",
+      "apache flink",
+      "dbt"
     ],
     "cloud": [
       "aws",
@@ -386,7 +420,15 @@
       "aws glue",
       "redshift",
       "lambda",
-      "cloud migration"
+      "cloud migration",
+      "amazon ec2",
+      "amazon ecs",
+      "aws fargate",
+      "amazon aurora",
+      "amazon rds",
+      "cloud architecture",
+      "serverless architecture",
+      "cloud infrastructure"
     ],
     "artificial_intelligence": [
       "artificial intelligence",
@@ -397,7 +439,20 @@
       "rag",
       "ai agents",
       "model governance",
-      "responsible ai"
+      "responsible ai",
+      "agentic payment flows",
+      "agentic workflows",
+      "large language models",
+      "retrieval augmented generation",
+      "model context protocol",
+      "llmops",
+      "mlops",
+      "model evaluation",
+      "ai guardrails",
+      "prompt engineering",
+      "vector databases",
+      "ai governance",
+      "ai native"
     ],
     "product_management": [
       "product vision",
@@ -414,7 +469,18 @@
       "scrum",
       "safe",
       "jira",
-      "confluence"
+      "confluence",
+      "product prioritization",
+      "product lifecycle",
+      "go to market",
+      "product metrics",
+      "product analytics",
+      "market research",
+      "customer discovery",
+      "product requirements document",
+      "product performance",
+      "release planning",
+      "prioritization"
     ],
     "business_analysis": [
       "requirements gathering",
@@ -426,7 +492,83 @@
       "source to target mapping",
       "process modeling",
       "uat",
-      "business process improvement"
+      "business process improvement",
+      "requirements elicitation",
+      "requirements traceability",
+      "business process modeling",
+      "business process mapping",
+      "functional specifications",
+      "business requirements document",
+      "functional requirements document",
+      "user acceptance testing"
+    ],
+    "api_integration": [
+      "rest api",
+      "restful api",
+      "restful apis",
+      "rest apis",
+      "soap api",
+      "openapi",
+      "swagger",
+      "postman",
+      "api integration",
+      "api gateway",
+      "api management",
+      "integration standards",
+      "webhooks",
+      "graphql"
+    ],
+    "devops_delivery": [
+      "ci cd",
+      "continuous integration",
+      "continuous delivery",
+      "continuous deployment",
+      "jenkins",
+      "github actions",
+      "docker",
+      "kubernetes",
+      "terraform",
+      "infrastructure as code"
+    ],
+    "software_architecture": [
+      "microservices",
+      "distributed systems",
+      "event driven architecture",
+      "system architecture",
+      "high availability",
+      "fault tolerance",
+      "disaster recovery",
+      "failover",
+      "redundancy",
+      "system design"
+    ],
+    "security_governance": [
+      "identity and access management",
+      "role based access control",
+      "data encryption",
+      "data governance",
+      "access controls",
+      "security architecture",
+      "data privacy",
+      "security controls",
+      "audit trails"
+    ],
+    "payments_technology": [
+      "payment rails",
+      "real time payments",
+      "cross border payments",
+      "payment routing",
+      "payment reconciliation",
+      "settlement mechanics",
+      "settlement windows",
+      "straight through processing",
+      "iso 20022",
+      "swift messaging",
+      "card issuing",
+      "payment processing",
+      "stablecoin wallet",
+      "blockchain infrastructure",
+      "digital settlement rail"
     ]
   },
   "ranking_weights": {

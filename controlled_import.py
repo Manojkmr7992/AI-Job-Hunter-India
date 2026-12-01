@@ -1,7 +1,11 @@
 """Step 5.2: human-approved, conservative import into the configured job store."""
 from __future__ import annotations
 from core import add_job, list_jobs
+from job_persistence_fields import job_metadata
 from smart_discovery import preview_jobs, canonical_url, fingerprint
+
+
+MAX_APPROVED_ROWS = 1000
 
 
 def import_approved(incoming: list[dict], approved_rows: list[int], rules: dict,
@@ -13,14 +17,19 @@ def import_approved(incoming: list[dict], approved_rows: list[int], rules: dict,
     constraint remains the final safeguard, but cross-URL concurrent semantic
     duplicates require database-side locking to prevent entirely.
     """
-    if len(incoming) > 1000:
-        raise ValueError('Maximum 1000 rows per import')
+    if len(approved_rows) > MAX_APPROVED_ROWS:
+        raise ValueError(
+            f'Maximum {MAX_APPROVED_ROWS} approved rows per import'
+        )
     if any(type(n) is not int or n < 1 or n > len(incoming) for n in approved_rows):
         raise ValueError('Approved row number out of range')
     if len(set(approved_rows)) != len(approved_rows):
         raise ValueError('Duplicate row selections')
     current = list_jobs() if existing is None else list(existing)
-    persist = add_job if save is None else save
+    persist = (
+        (lambda job: add_job(job, insert_only=True))
+        if save is None else save
+    )
     report = {'imported': 0, 'skipped_unselected': len(incoming) - len(approved_rows),
               'duplicate_url': 0, 'possible_duplicate': 0, 'excluded': 0,
               'review': 0, 'errors': [], 'imported_rows': []}
@@ -38,10 +47,29 @@ def import_approved(incoming: list[dict], approved_rows: list[int], rules: dict,
             report[field] += 1
             continue
         clean = {k: result[k] for k in ('url', 'title', 'company', 'location', 'country', 'work_mode')}
+        clean.update({
+            field: value
+            for field, value in job_metadata(job).items()
+            if field in job
+        })
+
         try:
-            persist(clean)
+
+            inserted = persist(clean)
+
+            if inserted is False:
+
+                report['duplicate_url'] += 1
+                continue
+
         except Exception as exc:
-            report['errors'].append(f'Row {number}: {type(exc).__name__}: {exc}')
+
+            report['errors'].append(
+                f'Row {number}: {type(exc).__name__}: '
+                'Unable to save job. Check database availability '
+                'and schema initialization.'
+            )
+
             continue
         report['imported'] += 1
         report['imported_rows'].append(number)

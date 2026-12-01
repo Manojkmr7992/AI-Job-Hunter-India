@@ -1,150 +1,254 @@
 {
-    "version": "1.0",
-    "country": "India",
-    "sources": [
-        {
-            "source_id": "naukri",
-            "source_name": "Naukri",
-            "category": "job_portal",
-            "integration_method": "gmail_alert",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "linkedin",
-            "source_name": "LinkedIn",
-            "category": "job_portal",
-            "integration_method": "gmail_alert",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "indeed",
-            "source_name": "Indeed",
-            "category": "job_portal",
-            "integration_method": "gmail_alert",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "foundit",
-            "source_name": "Foundit",
-            "category": "job_portal",
-            "integration_method": "gmail_alert",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "iimjobs",
-            "source_name": "iimjobs",
-            "category": "job_portal",
-            "integration_method": "gmail_alert",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "hirist",
-            "source_name": "Hirist",
-            "category": "job_portal",
-            "integration_method": "gmail_alert",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "instahyre",
-            "source_name": "Instahyre",
-            "category": "job_portal",
-            "integration_method": "gmail_alert",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "cutshort",
-            "source_name": "Cutshort",
-            "category": "job_portal",
-            "integration_method": "gmail_alert",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "recruiter_email",
-            "source_name": "Direct Recruiter Email",
-            "category": "email",
-            "integration_method": "gmail_api",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "email_attachment",
-            "source_name": "Email Job Description Attachment",
-            "category": "email",
-            "integration_method": "gmail_attachment",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "greenhouse",
-            "source_name": "Greenhouse",
-            "category": "ats",
-            "integration_method": "public_api",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "lever",
-            "source_name": "Lever",
-            "category": "ats",
-            "integration_method": "public_api",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "ashby",
-            "source_name": "Ashby",
-            "category": "ats",
-            "integration_method": "public_api",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "workday",
-            "source_name": "Workday",
-            "category": "ats",
-            "integration_method": "authorized_feed",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "company_careers",
-            "source_name": "Company Career Websites",
-            "category": "direct_employer",
-            "integration_method": "authorized_connector",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "adzuna",
-            "source_name": "Adzuna",
-            "category": "job_aggregator",
-            "integration_method": "authorized_api",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "manual_csv",
-            "source_name": "Manual CSV Upload",
-            "category": "manual",
-            "integration_method": "csv",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        },
-        {
-            "source_id": "manual_jd",
-            "source_name": "Manual Job Description",
-            "category": "manual",
-            "integration_method": "text",
-            "enabled": false,
-            "configuration_status": "pending_validation"
-        }
-    ]
+  "version": "1.0",
+  "country": "India",
+  "sources": [
+    {
+      "source_id": "naukri",
+      "source_name": "Naukri",
+      "category": "job_portal",
+      "integration_method": "gmail_alert",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "linkedin",
+      "source_name": "LinkedIn",
+      "category": "job_portal",
+      "integration_method": "gmail_alert",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "indeed",
+      "source_name": "Indeed",
+      "category": "job_portal",
+      "integration_method": "gmail_alert",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "foundit",
+      "source_name": "Foundit",
+      "category": "job_portal",
+      "integration_method": "gmail_alert",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "iimjobs",
+      "source_name": "iimjobs",
+      "category": "job_portal",
+      "integration_method": "gmail_alert",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "hirist",
+      "source_name": "Hirist",
+      "category": "job_portal",
+      "integration_method": "gmail_alert",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "instahyre",
+      "source_name": "Instahyre",
+      "category": "job_portal",
+      "integration_method": "gmail_alert",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "cutshort",
+      "source_name": "Cutshort",
+      "category": "job_portal",
+      "integration_method": "gmail_alert",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "recruiter_email",
+      "source_name": "Direct Recruiter Email",
+      "category": "email",
+      "integration_method": "gmail_api",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "email_attachment",
+      "source_name": "Email Job Description Attachment",
+      "category": "email",
+      "integration_method": "gmail_attachment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "greenhouse",
+      "source_name": "Greenhouse",
+      "category": "ats",
+      "integration_method": "public_api",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "lever",
+      "source_name": "Lever",
+      "category": "ats",
+      "integration_method": "public_api",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "ashby",
+      "source_name": "Ashby",
+      "category": "ats",
+      "integration_method": "public_api",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "workday",
+      "source_name": "Workday",
+      "category": "ats",
+      "integration_method": "authorized_feed",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "company_careers",
+      "source_name": "Company Career Websites",
+      "category": "direct_employer",
+      "integration_method": "authorized_connector",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "adzuna",
+      "source_name": "Adzuna",
+      "category": "job_aggregator",
+      "integration_method": "authorized_api",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "manual_csv",
+      "source_name": "Manual CSV Upload",
+      "category": "manual",
+      "integration_method": "csv",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "manual_jd",
+      "source_name": "Manual Job Description",
+      "category": "manual",
+      "integration_method": "text",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "glassdoor",
+      "source_name": "Glassdoor",
+      "category": "job_portal",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "wellfound",
+      "source_name": "Wellfound",
+      "category": "job_portal",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "timesjobs",
+      "source_name": "TimesJobs",
+      "category": "job_portal",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "shine",
+      "source_name": "Shine",
+      "category": "job_portal",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "jooble",
+      "source_name": "Jooble",
+      "category": "job_aggregator",
+      "integration_method": "authorized_api",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "smartrecruiters",
+      "source_name": "SmartRecruiters",
+      "category": "ats",
+      "integration_method": "public_api",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "workable",
+      "source_name": "Workable",
+      "category": "ats",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "oracle_recruiting",
+      "source_name": "Oracle Recruiting",
+      "category": "ats",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "sap_successfactors",
+      "source_name": "SAP SuccessFactors",
+      "category": "ats",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "icims",
+      "source_name": "iCIMS",
+      "category": "ats",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "taleo",
+      "source_name": "Taleo",
+      "category": "ats",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "personio",
+      "source_name": "Personio",
+      "category": "ats",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    },
+    {
+      "source_id": "teamtailor",
+      "source_name": "Teamtailor",
+      "category": "ats",
+      "integration_method": "pending_assessment",
+      "enabled": false,
+      "configuration_status": "pending_validation"
+    }
+  ]
 }

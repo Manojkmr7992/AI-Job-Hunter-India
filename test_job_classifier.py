@@ -20,7 +20,7 @@ def test_taxonomy_load():
     taxonomy = load_taxonomy()
 
     assert taxonomy["country"] == "India"
-    assert len(taxonomy["role_families"]) == 9
+    assert len(taxonomy["role_families"]) == 10
     assert len(taxonomy["bfsi_domains"]) == 16
     assert sum(taxonomy["ranking_weights"].values()) == 100
 
@@ -159,7 +159,7 @@ def test_unknown_employer():
         ("Hyderabad", "India", "hybrid", "preferred"),
         ("Pune", "India", "onsite", "preferred"),
         ("Remote", "India", "remote", "preferred"),
-        ("Mumbai", "India", "onsite", "outside_preferred_cities"),
+        ("Mumbai", "India", "onsite", "preferred"),
         ("London", "United Kingdom", "hybrid", "outside_target"),
         ("Remote", "", "remote", "review"),
         ("", "", "", "review")

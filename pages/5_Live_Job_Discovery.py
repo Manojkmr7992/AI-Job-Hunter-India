@@ -3,7 +3,10 @@
 import streamlit as st
 
 from core import load_rules, list_jobs
-from controlled_import import import_approved
+from controlled_import import (
+    import_approved,
+    MAX_APPROVED_ROWS,
+)
 
 from live_job_connectors import (
     load_live_sources,
@@ -11,11 +14,11 @@ from live_job_connectors import (
 )
 
 from live_job_ranking import (
-    discover_and_rank,
     rank_live_discovery,
 )
 
 from smart_discovery import canonical_url
+from unified_job_discovery import discover_and_rank_unified
 
 
 st.set_page_config(
@@ -23,10 +26,10 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("Live Job Discovery")
+st.title("AI Job Hunter — Unified Discovery")
 
 st.caption(
-    "Retrieve real job postings from public ATS APIs, "
+    "Discover jobs from enabled ATS APIs and CSV uploads, "
     "rank opportunities and approve selected imports. "
     "No automatic applications or database imports."
 )
@@ -50,7 +53,50 @@ board_lookup = {
     for board in boards
 }
 
-st.subheader("1. Select employer sources")
+st.subheader("1. Configure discovery sources")
+
+include_ats = st.checkbox(
+    "Discover jobs from enabled ATS boards",
+    value=True,
+    key="unified_include_ats",
+)
+
+csv_file = st.file_uploader(
+    "Upload authorized job opportunities CSV",
+    type=["csv"],
+    max_upload_size=5,
+    key="unified_csv_file",
+)
+
+csv_data = (
+    csv_file.getvalue()
+    if csv_file is not None
+    else None
+)
+
+with st.expander("CSV template and source coverage"):
+
+    st.caption(
+        "Required fields: title, company and HTTPS URL. "
+        "Maximum upload: 5 MiB and 10,000 records."
+    )
+
+    st.download_button(
+        "Download CSV template",
+        data=(
+            "title,company,url,country,location,"
+            "work_mode,description\n"
+        ),
+        file_name="job_opportunities_template.csv",
+        mime="text/csv",
+    )
+
+    st.caption(
+        "Active ATS providers: Greenhouse, Lever and Ashby. "
+        "SmartRecruiters and HTML retrieval remain disabled "
+        "pending source access approval."
+    )
+
 
 selected_boards = st.multiselect(
     "Enabled employer boards",
@@ -61,6 +107,7 @@ selected_boards = st.multiselect(
         f"({board_lookup[board_id]['provider'].title()})"
     ),
     key="live_selected_boards",
+    disabled=not include_ats,
 )
 
 st.caption(
@@ -74,9 +121,12 @@ st.caption(
 # ----------------------------------------
 
 if st.button(
-    "Discover Live Jobs",
+    "Discover and Rank Jobs",
     type="primary",
-    disabled=not selected_boards,
+    disabled=not (
+        (include_ats and selected_boards)
+        or csv_data is not None
+    ),
 ):
 
     for key in (
@@ -85,6 +135,7 @@ if st.button(
         "live_confirm_import",
         "live_detail_row",
         "live_import_report",
+        "unified_provider_filter",
     ):
         st.session_state.pop(key, None)
 
@@ -93,15 +144,23 @@ if st.button(
             "Retrieving and ranking live job postings..."
         ):
 
-            report = discover_and_rank(
+            report = discover_and_rank_unified(
                 config=config,
                 board_ids=selected_boards,
+                include_ats=bool(
+                    include_ats and selected_boards
+                ),
+                csv_data=csv_data,
             )
 
             st.session_state["live_report"] = report
 
     except Exception as exc:
-        st.error(f"Discovery failed: {exc}")
+        st.error(
+            f"Discovery failed ({type(exc).__name__}). "
+            "Check CSV format, source configuration "
+            "and database availability."
+        )
 
 
 report = st.session_state.get("live_report")
@@ -109,7 +168,7 @@ report = st.session_state.get("live_report")
 if report is None:
     st.info(
         "Select employer boards and click "
-        "Discover Live Jobs to begin."
+        "Discover and Rank Jobs to begin, or upload a CSV."
     )
     st.stop()
 
@@ -117,6 +176,16 @@ if report is None:
 # ----------------------------------------
 # DISCOVERY METRICS
 # ----------------------------------------
+
+import_report = st.session_state.get(
+    "live_import_report"
+)
+
+if import_report:
+
+    st.info("Latest import execution report")
+
+    st.json(import_report)
 
 summary = report["summary"]
 
@@ -140,6 +209,40 @@ st.caption(
     "review-required records. They are not necessarily "
     "eligible opportunities."
 )
+
+quality_columns = st.columns(5)
+
+quality_metrics = [
+    ("Raw records", summary.get("raw_jobs_retrieved", 0)),
+    ("Duplicates removed", summary.get("duplicate_urls_removed", 0)),
+    ("Invalid records", summary.get("invalid_records_removed", 0)),
+    ("Partial sources", summary.get("sources_partial", 0)),
+    ("Eligible jobs", summary.get("eligible", 0)),
+]
+
+for column, (label, value) in zip(
+    quality_columns, quality_metrics
+):
+    column.metric(label, value)
+
+with st.expander("Rejected record diagnostics"):
+
+    rejected = report.get("rejected_records", [])
+
+    if rejected:
+        st.dataframe(
+            rejected,
+            hide_index=True,
+            width="stretch",
+        )
+    else:
+        st.info("No rejected records.")
+
+if summary.get("sources_partial", 0):
+    st.warning(
+        "Some sources returned incomplete results. "
+        "Available records have been retained."
+    )
 
 if summary["sources_failed"]:
     st.warning(
@@ -285,6 +388,18 @@ minimum_score = st.slider(
     key="live_minimum_score",
 )
 
+available_providers = sorted({
+    job.get("source_provider") or "Unknown"
+    for job in report["ranked_results"]
+})
+
+provider_filter = st.multiselect(
+    "Filter by discovery provider",
+    options=available_providers,
+    default=available_providers,
+    key="unified_provider_filter",
+)
+
 visible = [
     job
     for job in report["ranked_results"]
@@ -294,6 +409,9 @@ visible = [
     )
     and job["decision"] in decision_filter
     and job["relevance_score"] >= minimum_score
+    and (
+        job.get("source_provider") or "Unknown"
+    ) in provider_filter
 ]
 
 table_rows = [
@@ -488,12 +606,32 @@ st.subheader("6. Review and approve imports")
 
 eligible = [
     job["row"]
-    for job in results
+    for job in visible
     if job["decision"] == "Eligible"
 ]
 
+# Remove selections that are no longer visible or eligible.
+previous_selection = st.session_state.get(
+    "live_selected_rows", []
+)
+
+valid_selection = [
+    row for row in previous_selection
+    if row in eligible
+]
+
+if valid_selection != previous_selection:
+    st.session_state["live_selected_rows"] = valid_selection
+    st.session_state["live_confirm_import"] = False
+
+
+def invalidate_import_approval():
+    st.session_state["live_confirm_import"] = False
+
+
 st.caption(
-    "Only eligible jobs may be selected. "
+    "Only visible eligible jobs may be selected. "
+    f"Maximum {MAX_APPROVED_ROWS:,} approved jobs per import. "
     "The import engine revalidates each selected record "
     "against current database contents and business rules."
 )
@@ -507,26 +645,23 @@ selected_rows = st.multiselect(
         f"{jobs_by_row[row]['company']}"
     ),
     key="live_selected_rows",
+    max_selections=MAX_APPROVED_ROWS,
+    on_change=invalidate_import_approval,
 )
 
 confirmed = st.checkbox(
     "I reviewed and approve saving these selected jobs.",
     key="live_confirm_import",
+    disabled=not selected_rows,
 )
 
 if st.button(
-    "Import selected live jobs",
+    "Import approved opportunities",
     type="primary",
     disabled=not selected_rows or not confirmed,
 ):
 
     try:
-
-        if len(report["incoming"]) > 1000:
-            raise ValueError(
-                "Import batch exceeds the existing "
-                "1,000-record limit."
-            )
 
         import_report = import_approved(
             report["incoming"],
@@ -554,6 +689,10 @@ if st.button(
             )
         )
 
+        st.session_state["live_report"][
+            "rejected_records"
+        ] = report.get("rejected_records", [])
+
         for key in (
             "live_selected_rows",
             "live_confirm_import",
@@ -563,17 +702,9 @@ if st.button(
         st.rerun()
 
     except Exception as exc:
-        st.error(f"Import or refresh failed: {exc}")
+        st.error(
+            f"Import or refresh failed ({type(exc).__name__})."
+        )
         st.warning(
             "Check saved jobs before retrying."
         )
-
-import_report = st.session_state.get(
-    "live_import_report"
-)
-
-if import_report:
-
-    st.info("Latest import execution report")
-
-    st.json(import_report)

@@ -290,8 +290,8 @@ if file is not None:
                     )
 
                 st.caption(
-                    "Descriptions are available for preview "
-                    "but are not yet persisted in the database."
+                    "Available descriptions are retained "
+                    "when approved jobs are saved."
                 )
 
             if canonical_url(selected_job["url"]):

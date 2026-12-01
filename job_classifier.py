@@ -37,6 +37,21 @@ def contains_phrase(text, phrase):
     normalized_text = normalize_text(text)
     normalized_phrase = normalize_text(phrase)
 
+    # Distinguish the Scaled Agile Framework from
+    # ordinary uses of the adjective "safe".
+    if normalized_phrase == "safe":
+        return bool(
+            re.search(r"\bSAFe\b", str(text or ""))
+            or re.search(
+                r"\bscaled agile framework\b",
+                normalized_text,
+            )
+            or re.search(
+                r"\bsafe (?:agile|certification|certified|framework)\b",
+                normalized_text,
+            )
+        )
+
     if not normalized_phrase:
         return False
 

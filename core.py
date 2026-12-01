@@ -1,6 +1,13 @@
 """Rules, validation and SQLite persistence for AI Job Hunter India."""
 import json
 import sqlite3
+
+from job_persistence_fields import (
+    BASE_FIELDS,
+    METADATA_FIELDS,
+    ALL_FIELDS,
+    persistence_values,
+)
 import os
 from postgres_store import postgres_enabled, pg_init_db, pg_add_job, pg_list_jobs, pg_update_status
 from pathlib import Path
@@ -48,9 +55,12 @@ def evaluate(job, rules):
 
 
 def init_db(path=DB_PATH):
+
     if path == DB_PATH and postgres_enabled():
         return pg_init_db()
+
     with sqlite3.connect(path) as db:
+
         db.execute("""CREATE TABLE IF NOT EXISTS jobs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             url TEXT NOT NULL UNIQUE,
@@ -62,24 +72,100 @@ def init_db(path=DB_PATH):
             status TEXT NOT NULL DEFAULT 'discovered'
         )""")
 
+        columns = {
+            row[1]
+            for row in db.execute("PRAGMA table_info(jobs)")
+        }
 
-def add_job(job, path=DB_PATH):
-    required = ("url", "title", "company", "location", "country", "work_mode")
-    if any(not isinstance(job.get(k), str) or not job[k].strip() for k in required):
-        raise ValueError("Every job must have a nonempty URL, title, company, location, country and work mode")
+        for field in METADATA_FIELDS:
+
+            if field not in columns:
+
+                db.execute(
+                    f"ALTER TABLE jobs ADD COLUMN {field} "
+                    "TEXT NOT NULL DEFAULT ''"
+                )
+
+
+def add_job(job, path=DB_PATH, *, insert_only=False):
+
+    required = BASE_FIELDS
+
+    if any(
+        not isinstance(job.get(k), str)
+        or not job[k].strip()
+        for k in required
+    ):
+
+        raise ValueError(
+            "Every job must have a nonempty URL, title, "
+            "company, location, country and work mode"
+        )
+
     parsed = urlsplit(job["url"])
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+
+    if (
+        parsed.scheme not in ("http", "https")
+        or not parsed.hostname
+    ):
+
         raise ValueError("Job URL must be HTTP(S)")
-    if job["work_mode"].casefold() not in ("remote", "hybrid", "onsite"):
-        raise ValueError("work_mode must be Remote, Hybrid or Onsite")
+
+    if job["work_mode"].casefold() not in (
+        "remote", "hybrid", "onsite"
+    ):
+
+        raise ValueError(
+            "work_mode must be Remote, Hybrid or Onsite"
+        )
+
     if path == DB_PATH and postgres_enabled():
+
+        if insert_only:
+            return pg_add_job(job, insert_only=True)
+
         return pg_add_job(job)
+
+    params = persistence_values(job)
+
+    columns = ",".join(ALL_FIELDS)
+
+    placeholders = ",".join(
+        "?" for field in ALL_FIELDS
+    )
+
+    assignments = [
+        f"{field}=excluded.{field}"
+        for field in BASE_FIELDS
+        if field != "url"
+    ]
+
+    assignments.extend(
+        f"{field}=COALESCE("
+        f"NULLIF(excluded.{field}, ''), jobs.{field})"
+        for field in METADATA_FIELDS
+    )
+
+    conflict = (
+        "DO NOTHING"
+        if insert_only
+        else "DO UPDATE SET " + ",".join(assignments)
+    )
+
+    statement = (
+        f"INSERT INTO jobs({columns}) "
+        f"VALUES ({placeholders}) "
+        f"ON CONFLICT(url) {conflict}"
+    )
+
     with sqlite3.connect(path) as db:
-        db.execute("""INSERT INTO jobs(url,title,company,location,country,work_mode)
-                      VALUES(?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET
-                      title=excluded.title, company=excluded.company,
-                      location=excluded.location, country=excluded.country,
-                      work_mode=excluded.work_mode""", tuple(job[k].strip() for k in required))
+
+        result = db.execute(
+            statement,
+            tuple(params[field] for field in ALL_FIELDS),
+        )
+
+        return result.rowcount > 0
 
 
 def list_jobs(path=DB_PATH):
